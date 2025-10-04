@@ -47,3 +47,30 @@ export const getPRListAPI = async (owner, repo, token) => {
         throw new Error('Failed to fetch PR list');
     }
 };
+
+export const mergePRAPI = async (owner, repo, prNumber, token, commitTitle, commitMessage) => {
+    try {
+        if (!owner || !repo || !prNumber || !token || !commitTitle || !commitMessage) {
+            throw new Error('Owner, repo, prNumber, token, commitTitle, and commitMessage are required');
+        }
+        const response = await api.fetch(`${BASE_URL}/repos/${owner}/${repo}/pulls/${prNumber}/merge`, {
+            method: 'PUT',
+            headers: {
+                'Accept': 'application/vnd.github+json',
+                'Authorization': `Bearer ${token}`,
+                'X-GitHub-Api-Version': '2022-11-28'
+            },
+            body: JSON.stringify({
+                commit_title: commitTitle,
+                commit_message: commitMessage
+            }),
+        });
+        if (!response.ok) {
+            throw new Error('Failed to merge PR');
+        }
+        return response.json();
+    } catch (error) {
+        console.error(error);
+        throw new Error('Failed to merge PR');
+    }
+};

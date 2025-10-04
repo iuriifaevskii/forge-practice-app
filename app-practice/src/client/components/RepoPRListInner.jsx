@@ -1,11 +1,20 @@
 import React, { useEffect, useState } from "react";
 import { Text, Stack, DynamicTable } from '@forge/react';
 import { invoke } from '@forge/bridge';
+import MergePRActionButton from './MergePRActionButton';
 
-const mapRepoPRList = (data) =>
+const mapPRList = (data, owner, repoName, token) =>
   (data || []).map((pr) => ({
     key: pr.id,
-    cells: [{ content: pr.title }, { content: pr.author }]
+    cells: [{ 
+      content: pr.title 
+    }, { 
+      content: <MergePRActionButton owner={owner} repoName={repoName} prNumber={pr.number} title={pr.title} state={pr.state} token={token} />
+    }, {
+      content: pr.state 
+    }, { 
+      content: pr.merged_at 
+    }]
   }));
 
 const RepoPRListInner = ({ owner, repoName, token }) => {
@@ -14,7 +23,13 @@ const RepoPRListInner = ({ owner, repoName, token }) => {
   useEffect(() => {
     const load = async () => {
       const data = await invoke('getPRList', { owner, repo: repoName, token });
-      setRows(mapRepoPRList(data?.prList));
+      console.log('data', data);
+      setRows(mapPRList(
+        data?.prList || [],
+        owner,
+        repoName,
+        token
+      ));
     };
     load();
   }, [owner, repoName, token]);
@@ -24,7 +39,7 @@ const RepoPRListInner = ({ owner, repoName, token }) => {
       {rows.length === 0 ? (
         <Text>No data yet.</Text>
       ) : (
-        <DynamicTable head={{ cells: [{ content: 'Title' }, { content: 'Author' }] }} rows={rows} />
+        <DynamicTable head={{ cells: [{ content: 'Title' }, { content: 'Merge PR Action'}, { content: 'State' }, { content: 'Merged At' }] }} rows={rows} />
       )}
     </Stack>
   );
