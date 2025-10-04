@@ -1,6 +1,6 @@
 import Resolver from '@forge/resolver';
 import { kvs } from '@forge/kvs';
-import { getRepoListAPI, getPRListAPI, mergePRAPI } from '../services/githubService';
+import { getRepoListAPI, getPRListAPI, mergePRAPI, checkMergeableAPI } from '../services/githubService';
 
 const resolver = new Resolver();
 
@@ -64,5 +64,15 @@ resolver.define('mergePR', async (req) => {
   }
 });
 
+resolver.define('checkMergeable', async (req) => {
+  try {
+    const { owner, repoName, prNumber, token } = req.payload || {};
+    const prDetails = await checkMergeableAPI(owner, repoName, prNumber, token);
+    return {status: 'success', prDetails};
+  } catch (error) {
+    console.error(error);
+    return {status: 'error', message: error.message};
+  }
+});
 
 export const handler = resolver.getDefinitions();

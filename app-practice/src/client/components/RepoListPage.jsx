@@ -1,56 +1,102 @@
 import React, { useEffect, useState } from "react";
 import { invoke } from '@forge/bridge';
-import{ Text, Stack, Inline, DynamicTable } from '@forge/react';
+import { Text, Stack, Inline, Box, Heading, Lozenge, Spinner, Icon } from '@forge/react';
 import Link from '../common/Link';
 import { PATHS } from '../constants/path';
 import RepoPRList from './RepoPRList';
 
-const mapRepoList = (data, token) => data.map((repo) => ({
-  key: repo.name,
-  cells: [
-    { content: repo.name }, 
-    { content: <RepoPRList owner={repo.owner?.login} repoName={repo.name} token={token} /> },
-    { content: repo.description }, 
-    { content: repo.html_url }, 
-    { content: repo.clone_url }, 
-    { content: repo.created_at }, 
-    { content: repo.updated_at }, 
-    { content: repo.pushed_at }, 
-    { content: repo.size }, 
-    { content: repo.stargazers_count }, 
-    { content: repo.watchers_count }, 
-    { content: repo.language }]
-}))
-
 const RepoListPage = () => {
-  const [rows, setRows] = useState([]);
+  const [repos, setRepos] = useState([]);
+  const [token, setToken] = useState(null);
+  const [isLoading, setIsLoading] = useState(true);
+
   useEffect(() => {
     const getRepoList = async () => {
-      const tokenResponse = await invoke('getToken');
-      const data = await invoke('getRepoList', tokenResponse.token);
-      setRows(mapRepoList(data.repoList, tokenResponse.token));
+      try {
+        setIsLoading(true);
+        const tokenResponse = await invoke('getToken');
+        const data = await invoke('getRepoList', tokenResponse.token);
+        setRepos(data.repoList || []);
+        setToken(tokenResponse.token);
+      } catch (error) {
+        console.error('Error loading repos:', error);
+      } finally {
+        setIsLoading(false);
+      }
     }
     getRepoList();
   }, []);
 
-  return (
-    <Stack>
-        <Inline>
-            <Text>Repo List Page</Text>
-            <Text>Here you can review the list of PRs:</Text>
-        </Inline>
-        <Stack>
-        {rows.length === 0 ? <Text>No data yet.</Text> : (
-            <DynamicTable
-            head={{ cells: [{ content: 'Title' }, { content: 'PR List' }, { content: 'Description' }, { content: 'URL' }, { content: 'Clone URL' }, { content: 'Created At' }, { content: 'Updated At' }, { content: 'Pushed At' }, { content: 'Size' }, { content: 'Stargazers Count' }, { content: 'Watchers Count' }, { content: 'Language' }] }}
-            rows={rows}
-            />
-        )}
+  if (isLoading) {
+    return (
+      <Box padding="space.400">
+        <Stack space="space.300" alignInline="center">
+          <Spinner size="large" />
+          <Text>Loading repositories...</Text>
         </Stack>
-        <Inline>
-            <Link to={PATHS.TOKEN}>Go To Token Page</Link>
-            <Link to={PATHS.HOME}>Go Home</Link>
-      </Inline>
+      </Box>
+    );
+  }
+
+  return (
+    <Stack space="space.300">
+      <Box padding="space.200" backgroundColor="color.background.brand.bold">
+        <Stack space="space.100">
+          <Heading size="large">GitHub Repositories</Heading>
+          <Text>Manage your repositories and pull requests</Text>
+        </Stack>
+      </Box>
+
+      <Box padding="space.200">
+        <Stack space="space.300">
+          {repos.length === 0 ? (
+            <Box padding="space.300" backgroundColor="color.background.neutral">
+              <Text>No repositories found. Please check your GitHub token.</Text>
+            </Box>
+          ) : (
+            repos.map((repo) => (
+              <Box 
+                key={repo.name} 
+                padding="space.250" 
+                backgroundColor="color.background.neutral"
+              >
+                <Stack space="space.200">
+                  <Stack space="space.100">
+                    <Inline space="space.100" spread="space-between">
+                      <Heading size="medium">{repo.name}</Heading>
+                      <Inline space="space.050">
+                        {repo.language && <Lozenge appearance="default">{repo.language}</Lozenge>}
+                        <Inline space="space.050">
+                          <Text size="small">⭐ {repo.stargazers_count}</Text>
+                        </Inline>
+                      </Inline>
+                    </Inline>
+                    
+                    {repo.description && (
+                      <Text size="small">{repo.description}</Text>
+                    )}
+                    
+                    <Inline space="space.100">
+                      <Text size="small">Updated: {new Date(repo.updated_at).toLocaleDateString()}</Text>
+                      <Text size="small">•</Text>
+                      <Text size="small">Size: {repo.size} KB</Text>
+                    </Inline>
+                  </Stack>
+
+                  <RepoPRList owner={repo.owner?.login} repoName={repo.name} token={token} />
+                </Stack>
+              </Box>
+            ))
+          )}
+        </Stack>
+      </Box>
+
+      <Box padding="space.200">
+        <Inline space="space.200">
+          <Link to={PATHS.TOKEN}>Token Settings</Link>
+          <Link to={PATHS.HOME}>Home</Link>
+        </Inline>
+      </Box>
     </Stack>
   );
 }
