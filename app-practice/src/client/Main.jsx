@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { view } from "@forge/bridge";
 import { Router, Route, Routes  } from "react-router";
 import ForgeReconciler, { Text  } from '@forge/react';
-import PRListPage from "./components/PRListPage";
+import RepoListPage from "./components/RepoListPage";
 import TokenPage from "./components/TokenPage";
 import HomePage from "./components/HomePage";
 import { PATHS } from "./constants/path";
@@ -63,7 +63,7 @@ function App() {
       >
         <Routes>
           <Route path={PATHS.TOKEN} element={<TokenPage />}></Route>
-          <Route path={PATHS.PR_LIST} element={<PRListPage />}></Route>
+          <Route path={PATHS.PR_LIST} element={<RepoListPage />}></Route>
           <Route path={PATHS.HOME} element={<HomePage />}></Route>
         </Routes>
       </Router>
