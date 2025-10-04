@@ -1,0 +1,44 @@
+modules:
+  jira:adminPage:
+    - key: init-page
+      render: native
+      title: Init Page
+      useAsGetStarted: true
+      resource: init-resource
+      resolver:
+        function: main-resolver
+
+    - key: main-page
+      resource: main-resource
+      resolver:
+        function: main-resolver
+      render: native
+      title: App Practice
+      pages:
+        - title: Token Page
+          route: github-token
+        - title: PR List Page
+          route: pr-list
+
+  function:
+    - key: main-resolver
+      handler: resolvers/resolver.handler
+resources:
+  - key: init-resource
+    path: src/client/Init.jsx
+  - key: main-resource
+    path: src/client/Main.jsx
+app:
+  runtime:
+    name: nodejs22.x
+    memoryMB: 256
+    architecture: arm64
+  id: ari:cloud:ecosystem::app/c350c391-671b-437b-abdd-085e477a8937
+
+permissions:
+  scopes:
+    - storage:app
+  external:
+    fetch:
+      backend:
+        - address: https://api.github.com
