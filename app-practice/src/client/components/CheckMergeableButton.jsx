@@ -2,6 +2,19 @@ import React, { useState } from 'react';
 import { Button, Lozenge, Inline } from '@forge/react';
 import { invoke } from '@forge/bridge';
 
+const STATUS_CONFIG = {
+  mergeable: { canMerge: true, message: 'Ready to Merge', appearance: 'success' },
+  notMergeable: { canMerge: false, message: 'Cannot Merge', appearance: 'removed' },
+  alreadyMerged: { canMerge: false, message: 'Already Merged', appearance: 'success' },
+  checkFailed: { canMerge: false, message: 'Check Failed', appearance: 'removed' },
+};
+
+const determinePRStatus = ({ mergeable, merged }) => {
+  if (merged) return STATUS_CONFIG.alreadyMerged;
+  if (mergeable === true) return STATUS_CONFIG.mergeable;
+  return STATUS_CONFIG.notMergeable;
+};
+
 const CheckMergeableButton = ({ owner, repoName, prNumber, token, onMergeableChecked }) => {
   const [isChecking, setIsChecking] = useState(false);
   const [mergeableStatus, setMergeableStatus] = useState(null);
@@ -18,79 +31,8 @@ const CheckMergeableButton = ({ owner, repoName, prNumber, token, onMergeableChe
         token,
       });
 
-      console.log('Check mergeable result:', result);
-
       if (result.status === 'success' && result.prDetails) {
-        const { mergeable, mergeable_state, state, merged, draft } = result.prDetails;
-
-        let status = {
-          canMerge: false,
-          message: '',
-          appearance: 'default',
-        };
-
-        if (merged) {
-          status = {
-            canMerge: false,
-            message: 'Already Merged',
-            appearance: 'success',
-          };
-        } else if (state === 'closed') {
-          status = {
-            canMerge: false,
-            message: 'Closed',
-            appearance: 'removed',
-          };
-        } else if (draft) {
-          status = {
-            canMerge: false,
-            message: 'Draft PR',
-            appearance: 'default',
-          };
-        } else if (mergeable === true) {
-          status = {
-            canMerge: true,
-            message: 'Ready to Merge',
-            appearance: 'success',
-          };
-        } else if (mergeable === false) {
-          status = {
-            canMerge: false,
-            message: 'Has Conflicts',
-            appearance: 'removed',
-          };
-        } else if (mergeable_state === 'blocked') {
-          status = {
-            canMerge: false,
-            message: 'Blocked',
-            appearance: 'removed',
-          };
-        } else if (mergeable_state === 'behind') {
-          status = {
-            canMerge: false,
-            message: 'Behind Base',
-            appearance: 'moved',
-          };
-        } else if (mergeable_state === 'dirty') {
-          status = {
-            canMerge: false,
-            message: 'Has Conflicts',
-            appearance: 'removed',
-          };
-        } else if (mergeable_state === 'unstable') {
-          status = {
-            canMerge: false,
-            message: 'Checks Failed',
-            appearance: 'removed',
-          };
-        } else {
-          status = {
-            canMerge: false,
-            message: 'Status Unknown',
-            appearance: 'default',
-          };
-        }
-
+        const status = determinePRStatus(result.prDetails);
         setMergeableStatus(status);
 
         if (typeof onMergeableChecked === 'function') {
@@ -101,11 +43,7 @@ const CheckMergeableButton = ({ owner, repoName, prNumber, token, onMergeableChe
       }
     } catch (error) {
       console.error('Error checking mergeable status:', error);
-      setMergeableStatus({
-        canMerge: false,
-        message: 'Check Failed',
-        appearance: 'removed',
-      });
+      setMergeableStatus(STATUS_CONFIG.checkFailed);
 
       if (typeof onMergeableChecked === 'function') {
         onMergeableChecked(false, 'Check failed');
@@ -116,7 +54,7 @@ const CheckMergeableButton = ({ owner, repoName, prNumber, token, onMergeableChe
   };
 
   return (
-    <Inline space="space.100" alignBlock="center">
+    <Inline space="space.150" alignBlock="center">
       <Button appearance="default" onClick={handleCheckMergeable} isDisabled={isChecking}>
         {isChecking ? 'Checking...' : 'Check Mergeable'}
       </Button>

@@ -13,7 +13,6 @@ const RepoPRListInner = ({ owner, repoName, token }) => {
     try {
       setIsLoading(true);
       const data = await invoke('getPRList', { owner, repo: repoName, token });
-      console.log('data', data);
       setPrList(data?.prList || []);
     } catch (error) {
       console.error('Error fetching PR list:', error);
