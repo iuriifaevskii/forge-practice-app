@@ -47,7 +47,7 @@ const MergePRActionButton = ({ owner, repoName, prNumber, title, state, token, c
     const isMergeDisabled = state === 'merged' || isMerging || !canMerge;
 
     return (
-        <Inline space="small" alignBlock="center">
+        <Inline alignBlock="center">
             <Button 
                 appearance="primary" 
                 onClick={handleMergePR}

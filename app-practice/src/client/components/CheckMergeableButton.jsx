@@ -116,7 +116,7 @@ const CheckMergeableButton = ({ owner, repoName, prNumber, token, onMergeableChe
     };
 
     return (
-        <Inline space="small" alignBlock="center">
+        <Inline space="space.100" alignBlock="center">
             <Button 
                 appearance="default" 
                 onClick={handleCheckMergeable}

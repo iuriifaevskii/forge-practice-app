@@ -1,4 +1,10 @@
 modules:
+  webtrigger:
+    - key: 'check-if-pr-merged-webtrigger'
+      function: 'check-if-pr-merged'
+      response:
+        type: dynamic
+
   jira:adminPage:
     - key: init-page
       render: native
@@ -23,6 +29,8 @@ modules:
   function:
     - key: main-resolver
       handler: resolvers/resolver.handler
+    - key: check-if-pr-merged
+      handler: webtriggers/checkPrMerged.handler
 resources:
   - key: init-resource
     path: src/client/Init.jsx
@@ -38,6 +46,8 @@ app:
 permissions:
   scopes:
     - storage:app
+    - read:jira-work
+    - write:jira-work 
   external:
     fetch:
       backend:
