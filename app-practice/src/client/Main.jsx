@@ -1,11 +1,11 @@
-import React, { useEffect, useState } from "react";
-import { view } from "@forge/bridge";
-import { Router, Route, Routes  } from "react-router";
-import ForgeReconciler, { Text  } from '@forge/react';
-import RepoListPage from "./components/RepoListPage";
-import TokenPage from "./components/TokenPage";
-import HomePage from "./components/HomePage";
-import { PATHS } from "./constants/path";
+import React, { useEffect, useState } from 'react';
+import { view } from '@forge/bridge';
+import { Router, Route, Routes } from 'react-router';
+import ForgeReconciler, { Text } from '@forge/react';
+import RepoListPage from './components/RepoListPage';
+import TokenPage from './components/TokenPage';
+import HomePage from './components/HomePage';
+import { PATHS } from './constants/path';
 
 function App() {
   const [historyState, setHistoryState] = useState(null);
@@ -56,17 +56,17 @@ function App() {
   }
 
   return (
-      <Router
-        navigator={navigator}
-        navigationType={historyState.action}
-        location={historyState.location}
-      >
-        <Routes>
-          <Route path={PATHS.TOKEN} element={<TokenPage />}></Route>
-          <Route path={PATHS.PR_LIST} element={<RepoListPage />}></Route>
-          <Route path={PATHS.HOME} element={<HomePage />}></Route>
-        </Routes>
-      </Router>
+    <Router
+      navigator={navigator}
+      navigationType={historyState.action}
+      location={historyState.location}
+    >
+      <Routes>
+        <Route path={PATHS.TOKEN} element={<TokenPage />}></Route>
+        <Route path={PATHS.PR_LIST} element={<RepoListPage />}></Route>
+        <Route path={PATHS.HOME} element={<HomePage />}></Route>
+      </Routes>
+    </Router>
   );
 }
 
@@ -75,4 +75,3 @@ ForgeReconciler.render(
     <App />
   </React.StrictMode>
 );
-

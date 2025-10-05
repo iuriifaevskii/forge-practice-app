@@ -1,6 +1,6 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState } from 'react';
 import { invoke } from '@forge/bridge';
-import { Text, Stack, Inline, Box, Heading, Lozenge, Spinner, Icon } from '@forge/react';
+import { Text, Stack, Inline, Box, Heading, Lozenge, Spinner } from '@forge/react';
 import Link from '../common/Link';
 import { PATHS } from '../constants/path';
 import RepoPRList from './RepoPRList';
@@ -23,7 +23,7 @@ const RepoListPage = () => {
       } finally {
         setIsLoading(false);
       }
-    }
+    };
     getRepoList();
   }, []);
 
@@ -55,11 +55,7 @@ const RepoListPage = () => {
             </Box>
           ) : (
             repos.map((repo) => (
-              <Box 
-                key={repo.name} 
-                padding="space.250" 
-                backgroundColor="color.background.neutral"
-              >
+              <Box key={repo.name} padding="space.250" backgroundColor="color.background.neutral">
                 <Stack space="space.200">
                   <Stack space="space.100">
                     <Inline space="space.100" spread="space-between">
@@ -71,13 +67,13 @@ const RepoListPage = () => {
                         </Inline>
                       </Inline>
                     </Inline>
-                    
-                    {repo.description && (
-                      <Text size="small">{repo.description}</Text>
-                    )}
-                    
+
+                    {repo.description && <Text size="small">{repo.description}</Text>}
+
                     <Inline space="space.100">
-                      <Text size="small">Updated: {new Date(repo.updated_at).toLocaleDateString()}</Text>
+                      <Text size="small">
+                        Updated: {new Date(repo.updated_at).toLocaleDateString()}
+                      </Text>
                       <Text size="small">•</Text>
                       <Text size="small">Size: {repo.size} KB</Text>
                     </Inline>
@@ -99,6 +95,6 @@ const RepoListPage = () => {
       </Box>
     </Stack>
   );
-}
+};
 
 export default RepoListPage;

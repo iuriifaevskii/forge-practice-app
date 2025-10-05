@@ -1,4 +1,4 @@
-import React, { useState, lazy, Suspense } from "react";
+import React, { useState, lazy, Suspense } from 'react';
 import { Button, Spinner } from '@forge/react';
 
 const RepoPRListInner = lazy(() => import('./RepoPRListInner'));

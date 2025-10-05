@@ -1,6 +1,6 @@
-import React from "react";
-import { useNavigate } from "react-router";
-import { Button } from "@forge/react";
+import React from 'react';
+import { useNavigate } from 'react-router';
+import { Button } from '@forge/react';
 
 const Link = ({ to, children }) => {
   const navigate = useNavigate();
@@ -13,6 +13,6 @@ const Link = ({ to, children }) => {
       {children}
     </Button>
   );
-}
+};
 
 export default Link;

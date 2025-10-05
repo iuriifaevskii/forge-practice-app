@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from "react";
+import React, { useEffect, useState, useCallback } from 'react';
 import { Text, Stack, Lozenge, Box, Inline, Heading, Spinner } from '@forge/react';
 import { invoke, showFlag } from '@forge/bridge';
 import MergePRActionButton from './MergePRActionButton';
@@ -22,34 +22,37 @@ const RepoPRListInner = ({ owner, repoName, token }) => {
     }
   }, [owner, repoName, token]);
 
-  const handleMergeSuccess = useCallback(async (prTitle) => {
-    showFlag({
-      id: `merge-success-${Date.now()}`,
-      title: "Pull Request Merged",
-      type: "success",
-      description: `Successfully merged: ${prTitle}`,
-      isAutoDismiss: true,
-    });
-    
-    await fetchPRList();
-  }, [fetchPRList]);
+  const handleMergeSuccess = useCallback(
+    async (prTitle) => {
+      showFlag({
+        id: `merge-success-${Date.now()}`,
+        title: 'Pull Request Merged',
+        type: 'success',
+        description: `Successfully merged: ${prTitle}`,
+        isAutoDismiss: true,
+      });
+
+      await fetchPRList();
+    },
+    [fetchPRList]
+  );
 
   const handleMergeError = useCallback((errorMessage) => {
     console.error('Merge error:', errorMessage);
-    
+
     showFlag({
       id: `merge-error-${Date.now()}`,
-      title: "Merge Failed",
-      type: "error",
-      description: errorMessage || "Failed to merge PR. Please check the logs for details.",
+      title: 'Merge Failed',
+      type: 'error',
+      description: errorMessage || 'Failed to merge PR. Please check the logs for details.',
       isAutoDismiss: true,
     });
   }, []);
 
   const handleMergeableChecked = useCallback((prNumber, canMerge, message) => {
-    setMergeableStatus(prev => ({
+    setMergeableStatus((prev) => ({
       ...prev,
-      [prNumber]: canMerge
+      [prNumber]: canMerge,
     }));
     console.log(`PR #${prNumber} mergeable status:`, canMerge, message);
   }, []);
@@ -80,38 +83,40 @@ const RepoPRListInner = ({ owner, repoName, token }) => {
   return (
     <Stack space="space.200">
       {prList.map((pr) => (
-        <Box 
-          key={pr.id} 
-          padding="space.200" 
-          backgroundColor="color.background.neutral"
-        >
+        <Box key={pr.id} padding="space.200" backgroundColor="color.background.neutral">
           <Stack space="space.150">
             <Inline space="space.100" spread="space-between">
               <Stack space="space.050">
-                <Heading size="small">#{pr.number} {pr.title}</Heading>
+                <Heading size="small">
+                  #{pr.number} {pr.title}
+                </Heading>
                 <Inline space="space.100">
                   {pr.state === 'merged' && <Lozenge appearance="success">Merged</Lozenge>}
                   {pr.state === 'open' && <Lozenge appearance="inprogress">Open</Lozenge>}
                   {pr.state === 'closed' && <Lozenge appearance="removed">Closed</Lozenge>}
-                  {pr.merged_at && <Text size="small">Merged: {new Date(pr.merged_at).toLocaleDateString()}</Text>}
+                  {pr.merged_at && (
+                    <Text size="small">Merged: {new Date(pr.merged_at).toLocaleDateString()}</Text>
+                  )}
                 </Inline>
               </Stack>
             </Inline>
-            
+
             <Inline space="space.100">
-              <CheckMergeableButton 
-                owner={owner} 
-                repoName={repoName} 
-                prNumber={pr.number} 
-                token={token} 
-                onMergeableChecked={(canMerge, message) => handleMergeableChecked(pr.number, canMerge, message)}
+              <CheckMergeableButton
+                owner={owner}
+                repoName={repoName}
+                prNumber={pr.number}
+                token={token}
+                onMergeableChecked={(canMerge, message) =>
+                  handleMergeableChecked(pr.number, canMerge, message)
+                }
               />
-              <MergePRActionButton 
-                owner={owner} 
-                repoName={repoName} 
-                prNumber={pr.number} 
-                title={pr.title} 
-                state={pr.state} 
+              <MergePRActionButton
+                owner={owner}
+                repoName={repoName}
+                prNumber={pr.number}
+                title={pr.title}
+                state={pr.state}
                 token={token}
                 canMerge={mergeableStatus[pr.number] || false}
                 onMergeSuccess={handleMergeSuccess}

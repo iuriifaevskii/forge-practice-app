@@ -1,8 +1,8 @@
-import React from "react";
-import ForgeReconciler, { Text, Button } from '@forge/react';
+import React from 'react';
+import ForgeReconciler, { Text } from '@forge/react';
 
 function App() {
- return <Text>Init Page</Text>
+  return <Text>Init Page</Text>;
 }
 
 ForgeReconciler.render(
@@ -10,4 +10,3 @@ ForgeReconciler.render(
     <App />
   </React.StrictMode>
 );
-
